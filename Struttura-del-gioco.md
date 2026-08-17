@@ -50,7 +50,7 @@ Applicant contiene tutta la logica comune: gestione delle domande (quests), avan
 
 EnemyProfessor, infatti contiene metodi come approvaExam e setVote metodi implementati dall'interfaccia ExamEvaluator.
 
-Perché non un metodo isPassed() polimorfico in Applicant ? 
+### Perché non un metodo isPassed() polimorfico in Applicant ? 
 
 Inizialmente si era considerato di spostare approveExam() in Applicant come metodo polimorfico. È stata una scelta deliberata non farlo: "approvare un esame" è concettualmente un'azione che solo un professore può compiere — forzarla anche su StudyQuiz (con un valore fittizio o un'eccezione) avrebbe violato il principio di sostituzione di Liskov, perché StudyQuiz non può onestamente rispettare quel contratto. Il codice chiamante (GraphicEngine.isExamPassed()) usa invece un controllo esplicito con instanceof:
 
@@ -64,20 +64,11 @@ public boolean isExamPassed() {
 
 Questa soluzione introduce un controllo sul tipo concreto tramite instanceof, scelto intenzionalmente perché approveExam() è una responsabilità esclusiva di EnemyProfessor.
 
-Riferimento bidirezionale Exam ↔ EnemyProfessor
+### Riferimento bidirezionale Exam ↔ EnemyProfessor
 
 Exam conosce il proprio EnemyProfessor (per sapere chi lo esaminerà), e EnemyProfessor conosce il proprio Exam (per poter chiamare setTrueExamPassed() quando l'esame viene superato). Questo crea un riferimento circolare.
 
-Il problema: la serializzazione JSON (usata per il salvataggio) non gestisce i cicli — un tentativo naive di serializzare questa struttura genera una stringa che si ripete all'infinito (exam.professor.exam.professor...), causando un crash al salvataggio/caricamento.
+**Il problema**: la serializzazione JSON (usata per il salvataggio) non gestisce i cicli — un tentativo naive di serializzare questa struttura genera una stringa che si ripete all'infinito (exam.professor.exam.professor...), causando un crash al salvataggio/caricamento.
 
 La soluzione adottata: il campo exam in Applicant/EnemyProfessor è marcato transient, così Gson lo ignora durante la serializzazione. Come conseguenza, il collegamento va ricostruito manualmente ogni volta che gli oggetti vengono creati — sia per una nuova partita che dopo un caricamento da salvataggio. Questo avviene in un unico punto, nel costruttore di GraphicEngine.
 
-Gestione dello stato del personaggio
-
-Per gestire le statistiche del personaggio è stata creata una classe State che rappresenta gli stati del personaggio. Il personaggio ha tre stati: stress, vita e energia. State permette di decrementare e incrementare queste stamine con dei controlli che non facciano sforare l'incremento e il decremento.
-
-Separazione tra logica di gioco e controller
-
-La parte principale più difficile è stata la separazione tra logica di gioco e controller.
-
-GraphicEngine è stato pensato per separare tutta la logica dai controller, infatti ogni metodo è stato pensato per dare delle risposte secche grazie a valori boolean che facciano capire ai controller se il personaggio è in grado di fare una cosa o no, un esempio lampante è la possibilità di studiare o fare un esame in base allo stress.
