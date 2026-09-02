@@ -12,15 +12,22 @@ Il progetto segue una struttura che segue il modello MVC.
 
 Il motore che orchestra tutto è la classe **GraphicEngine**.Qeusta classe permette di far comunicare la parte grafica con la parte operativa, grazie a dei metodi che gestiscono la parte di basso livello. 
 
-Ogni metodo è stato progettato per rispecchiare tutti i pricipi solid, sopratutto il principio sulle responsabilità che in questo caso è stato il più difficile da rispettare. 
+Le classi e le interfacce sono state progettate cercando di rispettare i principi SOLID, prestando particolare attenzione alla separazione delle responsabilità.
 
 ##  Polimorfismo
 
 Il progetto usa deliberatamente poche interfacce e classi astratte, ma con uno scopo concreto. Evitando astrazione di concetti non utili al progetto.
+### Astrazione di Character
+Il personaggio è stato astrattizzato per poi poter creare dei personaggi con facilità. L'interfaccia è composta da più interfacce che descrivono il comportamento di un hcaracter in questo gioco. 
+
+
 
 ### Engine
 
-Implementata da GraphicEngine. Si è scelto di creare un'interfaccia engine per questioni di debug. Il progetto è stato sviluppato partendo da una versione console, una volta accurata la parte strutturale, si è partiti con la versione grafica.
+Implementata da GraphicEngine. Si è scelto di creare un'interfaccia engine, un'interfaccia che estende tutte le caratteristiche che dovrebbe avere un motore grafico. Le interfacce usate sono abbastanza intuibili, le meno intuibili saranno spiegate qui: 
+
+JustPressedStateManager: Per gestire le cose che non possono essere azionate più di una volta. E' servito molto per la gestione della perdita della vita del personaggio, ogni volta che si vuole studiare/fare l'esame con stress alto, il personaggio perde vita. Per non far perdere vita al personaggio ogni volta che si preme "studia"/"esame" si segna l'azione come "gia premuta".
+
 
 ### FxController
 
