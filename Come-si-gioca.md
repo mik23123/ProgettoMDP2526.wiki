@@ -40,7 +40,6 @@ Salva la partita corrente. Al prossimo avvio del gioco, la partita riparte autom
 1. Non lasciare che lo stress salga troppo prima di uscire con gli amici — una volta sopra soglia, rischi già di perdere vita al prossimo tentativo di studiare/fare un esame.
 2. Studia una materia più volte prima di affrontarne l'esame: aumenta le probabilità di rispondere correttamente durante l'esame vero e proprio.
 3. Tieni d'occhio i tentativi d'esame rimasti: non sono infiniti, quindi non affrontare un esame se non ti senti pronto.
-4. Salva spesso, soprattutto prima di tentare un esame difficile.
 
 ## Condizioni di fine partita
 
