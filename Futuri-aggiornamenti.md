@@ -4,7 +4,7 @@ Il progetto è stato strutturato in modo da poter essere esteso con nuove funzio
 
 ### Introduzione di più personaggi
 
-Uno dei prossimi sviluppi previsti è l'introduzione di più personaggi giocabili, caratterizzati da statistiche e caratteristiche differenti.
+
 
 L'astrazione di `Character` e la suddivisione delle sue responsabilità tramite interfacce permettono di aggiungere nuovi tipi di personaggio mantenendo separata la logica comune da quella specifica di ciascun personaggio.
 
