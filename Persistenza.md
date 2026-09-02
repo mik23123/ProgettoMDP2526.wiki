@@ -20,3 +20,8 @@ si occupa della deserializzazione del file e della ricostruzione dello stato del
 
 `GraphicEngine`coordina queste operazioni: all'avvio verifica la presenza di un salvataggio e, se disponibile, carica lo stato precedente; in caso contrario utilizza gli oggetti iniziali forniti al costruttore. Quando viene richiesto un salvataggio, raccoglie lo stato corrente in un GameState e lo affida al componente responsabile della persistenza.
 
+### Il valore Transient 
+
+`private transient Exam exam;`
+
+Durante la serializzazione è inoltre necessario gestire il riferimento circolare tra Exam e EnemyProfessor. Per evitare la ricorsione infinita durante la conversione in JSON, il riferimento all'esame presente in Applicant è marcato come transient e viene ricostruito dal GraphicEngine dopo il caricamento.
