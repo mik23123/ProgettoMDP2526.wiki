@@ -16,26 +16,27 @@ Le classi e le interfacce sono state progettate cercando di rispettare i princip
 
 ##  Polimorfismo
 
-Il progetto usa deliberatamente poche interfacce e classi astratte, ma con uno scopo concreto. Evitando astrazione di concetti non utili al progetto.
-
 ### Astrazione di Character
 
 Charachter rappresenta l'astrazione comune dei personaggi presenti nel gioco e permette di definire le caratteristiche condivise tra i diversi personaggi.
 
 I comportamenti che non sono necessariamente comuni a tutti i personaggi sono stati separati tramite interfacce specifiche, come SocializeAble e SleepAble. In questo modo ogni personaggio può implementare solamente le capacità che gli appartengono, evitando di imporre comportamenti non necessari.
+Questo per non violare principi L e I dei principi solid.
 
 Il protagonista del gioco è rappresentato dalla classe Hero, che estende Charachter. Sebbene Charachter rappresenti un'astrazione generale utile per i personaggi, GraphicEngine mantiene direttamente un riferimento a Hero, poiché nel gioco è presente un unico protagonista. Eventuali altri personaggi possono continuare a essere rappresentati tramite Charachter senza essere trattati come protagonisti.
 
+### Applicant
+Applicant è la classe astratta che rappresenta "chiunque sostenga un quiz" nel  gioco, sia che si tratti dello studio (il giocatore che ripassa da solo) sia dell'esame vero e proprio (il giocatore messo alla prova da un professore). Questa classe permette di non dipendere dagli oggetti concreti. 
+Questa astrazione è molto utile per non violare vari principi solid, in particolare L'open closed principle. Come si può vedere dall'esempio:
+` public Applicant currentQuizSelector(int indexOfExam, GameMode mode) {
+       Applicant selectedApplicant = this.exams.get(indexOfExam).getApplicant(mode);
+        if(selectedApplicant== null) throw new IllegalArgumentException();
+        selectedApplicant.clearQuiz();
+return selectedApplicant;
 
-### Engine
+    }`
+Senza l'uso di applicant 
 
-Engine definisce il contratto delle funzionalità che il motore del gioco deve offrire, mentre GraphicEngine ne rappresenta l'implementazione concreta.
-
-In particolare, GraphicEngine gestisce il protagonista (Hero), gli esami e le operazioni necessarie ai controller per interagire con la logica del gioco. I controller non accedono direttamente alle classi del modello per eseguire queste operazioni, ma utilizzano i metodi esposti dall'Engine.
-
-Questa separazione permette di mantenere i controller concentrati sulla gestione dell'interfaccia grafica e di centralizzare nella GraphicEngine la comunicazione tra la parte grafica e la logica del gioco. 
-
-**JustPressedStateManager**: Per gestire le cose che non possono essere azionate più di una volta. E' servito molto per la gestione della perdita della vita del personaggio, ogni volta che si vuole studiare/fare l'esame con stress alto, il personaggio perde vita. Per non far perdere vita al personaggio ogni volta che si preme "studia"/"esame" si segna l'azione come "gia premuta".
 
 
 ### FxController
