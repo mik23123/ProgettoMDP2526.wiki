@@ -64,33 +64,17 @@ Questo è ciò che permette a _SceneManager.loadScene() _ di essere generico: no
 
 Interfaccia usata per far valutare gli esami, EnemyProfessor la implementa. In futuro quando il progetto si espanderà ci potranno essere altri  personaggi secondari che valuteranno gli esami del personaggio.
 
-### Classe astratta Applicant
+### Interfaccia ExamValutator
+Per mantenere sempre la dipendenza su oggetti astratti e non concreti, ho deciso di creare un interfaccia per tutte quelle entità che possono valutare un esame, infatti la classe EnemyPRofessor la implementa. 
+
+esempio di uso: 
+
 ```
-Applicant (astratta)`
-├── StudyQuiz      → quiz di preparazione, nessun professore coinvolto`
-└── EnemyProfessor → esame vero e proprio, gestito da un professore`
-```
-Applicant è una classe astratta pensata come un gestore di quiz.
-
-_StudyQuiz e EnemyProfessor _ hanno in comune quasi tutta la logica operativa quindi si è pensato sia giusto usare una classe astratta per non avere codice duplicato inutile.
-
-Applicant contiene tutta la logica comune: gestione delle domande (quests), avanzamento (nextQuest), verifica della risposta (checkAnswer), punteggio (quizScore). Le sottoclassi aggiungono solo ciò che è specifico.
-
-EnemyProfessor, infatti contiene metodi come approvaExam e setVote metodi implementati dall'interfaccia ExamEvaluator.
-
-### Perché non un metodo isPassed() polimorfico in Applicant ? 
-
-Inizialmente si era considerato di spostare approveExam() in Applicant come metodo polimorfico. È stata una scelta deliberata non farlo: "approvare un esame" è concettualmente un'azione che solo un professore può compiere — forzarla anche su StudyQuiz (con un valore fittizio o un'eccezione) avrebbe violato il principio di sostituzione di Liskov, perché StudyQuiz non può onestamente rispettare quel contratto. Il codice chiamante (GraphicEngine.isExamPassed()) usa invece un controllo esplicito con instanceof:
-
-```java
-public boolean isExamPassed() {
-    if (currentQuiz instanceof EnemyProfessor prof) {
-        return prof.approveExam();
+ public void setVote(int indexOfExam,ExamEvaluator examEvaluator){
+    System.out.println(examEvaluator.getVotationOfExam());
+        this.exams.get(indexOfExam).setVote(examEvaluator.getVotationOfExam());
     }
-    return false;
-}
 ```
-Questa soluzione introduce un controllo sul tipo concreto tramite instanceof, scelto intenzionalmente perché approveExam() è una responsabilità esclusiva di EnemyProfessor.
 
 ### Risoluzione problemi di serializzazione/deserializzazione di oggetti astratti
 Deserializzando dei tipi astratti, in particolare Applicant mi sono accorto che Gson, non riuscisse a risalire ai tipi concreto.
