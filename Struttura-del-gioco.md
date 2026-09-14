@@ -16,6 +16,11 @@ Le classi e le interfacce sono state progettate cercando di rispettare i princip
 
 ##  Polimorfismo
 
+### I pacchetti echanincInterfaceManager e GraphicmechanichManager
+
+Per separare le responsabilità e quindi non violare il principio SRP dei principi SOLID,si è scelto di creare un interfaccia per ogni singola responsabilità, implementate da singole classi. Sono state create delle interfacce implementabili perchè ci si aspetta che in futuro ci siano altri modi di gestione, non solo quella grafica.
+
+
 ### Astrazione di Character
 
 Charachter rappresenta l'astrazione comune dei personaggi presenti nel gioco e permette di definire le caratteristiche condivise tra i diversi personaggi.
@@ -27,17 +32,22 @@ Il protagonista del gioco è rappresentato dalla classe Hero, che estende Charac
 
 ### Applicant
 Applicant è la classe astratta che rappresenta "chiunque sostenga un quiz" nel  gioco, sia che si tratti dello studio (il giocatore che ripassa da solo) sia dell'esame vero e proprio (il giocatore messo alla prova da un professore). Questa classe permette di non dipendere dagli oggetti concreti. 
-Questa astrazione è molto utile per non violare vari principi solid, in particolare L'open closed principle. Come si può vedere dall'esempio:
-` public Applicant currentQuizSelector(int indexOfExam, GameMode mode) {
+Questa astrazione è molto utile per non violare vari principi solid, in particolare L'open closed principle. Nell'esempio sottostante verrà chiarito come è stata gestita questa astrazione:
+
+```
+
+ public Applicant currentQuizSelector(int indexOfExam, GameMode mode) {
        Applicant selectedApplicant = this.exams.get(indexOfExam).getApplicant(mode);
         if(selectedApplicant== null) throw new IllegalArgumentException();
         selectedApplicant.clearQuiz();
 return selectedApplicant;
 
-    }`
-Senza l'uso di applicant 
+    }
 
-
+```
+questo selettore implementato in "QuizManager" permette di usare a pieno l'astrazione di Applicant, in pratica dando l'indice dell'esame e la modalità ritorna l'applicant chiesto. 
+come funziona: nella classe Exam è stato implementato un metodo "getApplicant" che riesce a capire data la modalità che tipo di applicant restituire.
+Come le distingue: nella classe exam è stata instanziata una Map di Enum, una mappa specifica che si utilizza quando le chiavi sono degli enumeratori.
 
 ### FxController
 
@@ -82,13 +92,11 @@ public boolean isExamPassed() {
 ```
 Questa soluzione introduce un controllo sul tipo concreto tramite instanceof, scelto intenzionalmente perché approveExam() è una responsabilità esclusiva di EnemyProfessor.
 
-## Riferimento bidirezionale Exam ↔ EnemyProfessor
+### Risoluzione problemi di serializzazione/deserializzazione di oggetti astratti
+Deserializzando dei tipi astratti, in particolare Applicant mi sono accorto che Gson, non riuscisse a risalire ai tipi concreto.
+Per far capire meglio il contesto, in questo progetto vengono serializzati gli stati del personaggio e gli applicant che contengono lista di esami,domande eccetera... Quindi in fase di deserializzazione si dovrebbe riuscire a distinguere gli oggetti come  "professore" e "StudyQuiz". 
 
-Exam conosce il proprio EnemyProfessor (per sapere chi lo esaminerà), e EnemyProfessor conosce il proprio Exam (per poter chiamare setTrueExamPassed() quando l'esame viene superato). Questo crea un riferimento circolare.
-
-**Il problema**: la serializzazione JSON (usata per il salvataggio) non gestisce i cicli — un tentativo naive di serializzare questa struttura genera una stringa che si ripete all'infinito (exam.professor.exam.professor...), causando un crash al salvataggio/caricamento.
-
-La soluzione adottata: il campo exam in Applicant/EnemyProfessor è marcato transient, così Gson lo ignora durante la serializzazione. Come conseguenza, il collegamento va ricostruito manualmente ogni volta che gli oggetti vengono creati sia per una nuova partita che dopo un caricamento da salvataggio. Questo avviene in un unico punto, nel costruttore di GraphicEngine.
+Per risolvere il problema ho copiato una classe scritta dagli sviluppatori di GSON:"RuntimeTypeAdapterFactory" che permette  di assegnare un TypeField per ogni tipo concreto che ci serve. Questi tipi devono poi essere specificati in una classe a parte, nel mio caso è "GsonFactory". In questa classe è presente un metodo "create" che ritorna un gson che deve essere utilizzato in fase di serializzazione/deserializzazione. 
 
 ## Gestione Statistiche personaggio
 
