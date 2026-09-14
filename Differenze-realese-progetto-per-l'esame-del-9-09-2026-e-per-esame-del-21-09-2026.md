@@ -1,6 +1,6 @@
-#Cosa è migliorato nella realese 21/09/2026?
+# Cosa è migliorato nella realese 21/09/2026?
 
-##Violazione principio S
+## Violazione principio S
 Nella versione precedente "GraphicEngine" violava il principio srp. Problema gestito creando delle classi per ogni responsabilità.
 "CharacterManager"
 "ExamManager"
